@@ -1046,7 +1046,7 @@ namespace Barotrauma
 
         public float Stun
         {
-            get { return IsRagdolled && !AnimController.IsHangingWithRope ? 1.0f : CharacterHealth.Stun; }
+            get { return CharacterHealth.Stun; }
             set
             {
                 if (GameMain.NetworkMember != null && GameMain.NetworkMember.IsClient) { return; }
@@ -1283,7 +1283,7 @@ namespace Barotrauma
         {
             get
             {
-                return (SelectedItem == null || SelectedItem.GetComponent<Controller>() is { AllowAiming: true }) && !IsKnockedDownOrRagdolled && (!IsRagdolled || AnimController.IsHoldingToRope);
+                return (SelectedItem == null || SelectedItem.GetComponent<Controller>() is { AllowAiming: true }) && !IsKnockedDownOrRagdolled;
             }
         }
 
@@ -3667,7 +3667,7 @@ namespace Barotrauma
 
             lowPassMultiplier = MathHelper.Lerp(lowPassMultiplier, 1.0f, 0.1f);
 
-            if (IsRagdolled || !CanMove)
+            if (!CanMove)
             {
                 if (AnimController is HumanoidAnimController humanAnimController) 
                 { 
@@ -3677,7 +3677,7 @@ namespace Barotrauma
                 //EXCEPT if the character is controlled by the server (i.e. remote player or bot),
                 //in that case the server decides whether platforms should be ignored or not
                 bool isControlledByRemotelyByServer = GameMain.NetworkMember is { IsClient: true } && IsRemotelyControlled;
-                if (IsRagdolled && 
+                if ( 
                     !isControlledByRemotelyByServer)
                 { 
                     AnimController.IgnorePlatforms = true; 
@@ -4863,7 +4863,7 @@ namespace Barotrauma
             }
         }
         
-        public bool IsKnockedDownOrRagdolled => (IsRagdolled && !AnimController.IsHangingWithRope) || IsKnockedDown;
+        public bool IsKnockedDownOrRagdolled => IsKnockedDown;
         
         /// <summary>
         /// Is the character knocked down regardless whether the technical state is dead, unconcious, paralyzed, or stunned. 

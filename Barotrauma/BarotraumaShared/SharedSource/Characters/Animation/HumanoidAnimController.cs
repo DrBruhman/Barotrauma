@@ -289,14 +289,15 @@ namespace Barotrauma
                 deathAnimTimer = 0.0f;
             } 
 
-            if (!character.CanMove)
+            if (!character.CanMove || character.IsRagdolled && !IsClimbing)
             {
-                if (fallingProneAnimTimer < FallingProneAnimDuration && onGround)
+                if (fallingProneAnimTimer < FallingProneAnimDuration && onGround )
                 {
                     fallingProneAnimTimer += deltaTime;
                     UpdateFallingProne(1.0f);
                 }
                 UpdateRagdollControlsMovement();
+                if (character.IsRagdolled) { goto skipColliderIDK; }
                 return;
             }
             fallingProneAnimTimer = 0.0f;
@@ -387,7 +388,7 @@ namespace Barotrauma
                 StopGettingDraggedWithRope();
                 return;
             }
-
+        skipColliderIDK:
             if (character.SelectedCharacter != null)
             {
                 DragCharacter(character.SelectedCharacter, deltaTime);
@@ -446,8 +447,9 @@ namespace Barotrauma
                         UpdateSwimming();
                     }
                     else if (character.SelectedItem == null || !(character.SelectedSecondaryItem?.GetComponent<Controller>() is { } controller) ||
-                             !controller.ControlCharacterPose || !controller.UserInCorrectPosition)
+                                !controller.ControlCharacterPose || !controller.UserInCorrectPosition)
                     {
+
                         UpdateStanding();
                     }
                     break;
@@ -469,7 +471,6 @@ namespace Barotrauma
             {
                 Flip();
             }
-
             foreach (Limb limb in Limbs)
             {
                 limb.Disabled = false;
@@ -563,7 +564,7 @@ namespace Barotrauma
             bool isNotRemote = true;
             if (GameMain.NetworkMember != null && GameMain.NetworkMember.IsClient) { isNotRemote = !character.IsRemotelyControlled; }
 
-            if (onGround && isNotRemote)
+            if (onGround && isNotRemote && !character.IsRagdolled)
             {
                 //move slower if collider isn't upright
                 float rotationFactor = (float)Math.Abs(Math.Cos(Collider.Rotation));
@@ -579,7 +580,7 @@ namespace Barotrauma
             head.PullJointEnabled = true;
             if (waist != null)
             {
-                waist.PullJointEnabled = true;
+                waist.PullJointEnabled = !character.IsRagdolled;
             }
             
             bool onSlope = Math.Abs(movement.X) > 0.01f && Math.Abs(floorNormal.X) > 0.1f && Math.Sign(floorNormal.X) != Math.Sign(movement.X);
@@ -988,7 +989,7 @@ namespace Barotrauma
             bool isNotRemote = true;
             if (GameMain.NetworkMember != null && GameMain.NetworkMember.IsClient) { isNotRemote = !character.IsRemotelyControlled; }
 
-            if (isNotRemote)
+            if (isNotRemote && !character.IsRagdolled)
             {
                 float t = movementLerp;
                 if (targetSpeed > 0.00001f && !SimplePhysicsEnabled)

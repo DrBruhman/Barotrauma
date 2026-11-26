@@ -1145,7 +1145,7 @@ namespace Barotrauma.Items.Components
                 if (attachTargetCell == null && owner == null) { IsActive = false; }
                 return;
             }
-
+            
             if (picker == Character.Controlled && picker.IsKeyDown(InputType.Aim) && attachable && Reattachable)
             {
                 Drawable = true;
